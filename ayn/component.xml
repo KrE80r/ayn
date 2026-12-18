@@ -4,15 +4,15 @@
   <description>ayn Arabic transliteration</description>
   <exec>@PYTHON@ -m ayn.ibus_engine</exec>
   <version>0.1.0</version>
-  <author>krkr</author>
+  <author>KrE80r</author>
   <license>MIT</license>
-  <homepage>https://github.com/krkr/ayn</homepage>
+  <homepage>https://github.com/KrE80r/ayn</homepage>
   <engines>
     <engine>
       <name>ayn</name>
       <language>ar</language>
       <license>MIT</license>
-      <author>krkr</author>
+      <author>KrE80r</author>
       <layout>us</layout>
       <longname>ayn (Arabic transliteration)</longname>
       <description>Write Arabic from Latin letters (Egyptian Franco &amp; MSA)</description>

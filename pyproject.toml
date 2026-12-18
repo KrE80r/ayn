@@ -11,6 +11,10 @@ license = { text = "MIT" }
 requires-python = ">=3.10"
 dependencies = ["marisa-trie"]
 
+[project.urls]
+Homepage = "https://github.com/KrE80r/ayn"
+Repository = "https://github.com/KrE80r/ayn"
+
 [project.scripts]
 ayn = "ayn.cli:main"
 

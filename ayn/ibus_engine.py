@@ -218,11 +218,21 @@ class AynEngine(IBus.Engine):
                 return False
 
         c = chr(keyval) if 0x20 <= keyval < 0x7F else ""
+        # If the user started a word with `'` (e.g. `'hello'`), only keep it buffered
+        # when the next char is an Arabizi digit (`'3`, `'7`, `'6`, `'9`, `'2`, `'5`).
+        if self.buf == "'" and c and c not in APOSTROPHE_DIGITS:
+            self._reset()
+            self.commit_text(IBus.Text.new_from_string("'"))
+            if c.isalpha() or c in ARABIZI_DIGITS:
+                self._set_buf(c)
+                return True
+            return False
+
         if c and (
             c.isalpha()
             or c in ARABIZI_DIGITS
             or (c in ("-", "_") and self.buf)
-            or (c == "'" and self.buf and self.buf[-1] in APOSTROPHE_DIGITS)
+            or (c == "'" and (not self.buf or self.buf[-1].isalnum()))
         ):
             self._set_buf(self.buf + c)
             return True

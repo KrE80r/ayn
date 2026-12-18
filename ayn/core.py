@@ -5,8 +5,8 @@ import re
 from .dictionary import Dictionary
 from .translit import transliterate
 
-# Matches an ASCII word token (including Arabizi digits, hyphenated compounds, snake_case, and 3'/7'/6'/9' digraphs)
-_TOKEN_RE = re.compile(r"[A-Za-z0-9]+(?:['_-][A-Za-z0-9']+)*'?")
+# Matches an ASCII word token (including Arabizi digits, hyphenated compounds, snake_case, and '3/3'/'7/7' digraphs)
+_TOKEN_RE = re.compile(r"'?[A-Za-z0-9]+(?:['_-][A-Za-z0-9']+)*'?")
 
 _YAMLI_EMPHATICS = frozenset("TSDZHKQA")
 

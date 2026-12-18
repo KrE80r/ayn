@@ -11,6 +11,19 @@ def test_digraphs_and_basic_words():
     assert rules("shukran") == "شكرا"
     assert rules("momken") == "ممكن"
     assert rules("3'alat") == "غلط"
+    assert rules("'3alat") == "غلط"
+    assert rules("sha'3ala") == "شغالة"
+    assert rules("sha3'ala") == "شغالة"
+    assert rules("mash'3ool") == "مشغول"
+    assert rules("sho'3l") == "شغل"
+    assert rules("'3aly") == "غالي"
+    assert rules("'7alas") == "خلاص"
+    assert rules("7'alas") == "خلاص"
+    assert rules("8alb") == "قلب"
+    assert rules("lbet") == "البيت"
+    assert rules("edonya") == "الدنيا"
+    assert rules("match") == "ماتش"
+    assert rules("zolm") == "ظلم"
 
 
 def test_case_sensitive_emphatic():

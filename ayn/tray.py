@@ -6,6 +6,7 @@ import math
 import os
 import signal
 import subprocess
+import sys
 from pathlib import Path
 
 import cairo
@@ -434,9 +435,9 @@ class SettingsWindow(Gtk.Window):
         cheat.set_line_wrap(True)
         cheat.set_markup(
             "<b>Arabizi / Franco Digits &amp; Digraphs</b>\n"
-            "<tt>2</tt>  ق / ء / أ    <tt>3</tt>  ع    <tt>3'</tt> / <tt>8</tt> / <tt>gh</tt>  غ    <tt>7</tt>  ح\n"
-            "<tt>5</tt> / <tt>7'</tt> / <tt>kh</tt>  خ    <tt>6</tt>  ط    <tt>6'</tt>  ظ    <tt>9</tt>  ص    <tt>9'</tt>  ض\n"
-            "<tt>sh</tt>  ش    <tt>th</tt>  ث/ذ    <tt>dh</tt>  ذ/ض    <tt>g</tt>  ج\n\n"
+            "<tt>2</tt>  ق / ء / أ    <tt>3</tt>  ع    <tt>'3</tt> / <tt>3'</tt> / <tt>gh</tt> / <tt>8</tt>  غ    <tt>7</tt>  ح\n"
+            "<tt>5</tt> / <tt>'7</tt> / <tt>7'</tt> / <tt>kh</tt>  خ    <tt>6</tt>  ط    <tt>'6</tt> / <tt>6'</tt>  ظ    <tt>9</tt>  ص    <tt>'9</tt> / <tt>9'</tt>  ض\n"
+            "<tt>sh</tt> / <tt>ch</tt>  ش    <tt>th</tt>  ث/ذ    <tt>dh</tt>  ذ/ض    <tt>g</tt>  ج\n\n"
             "<b>Shortcuts While Typing</b>\n"
             "• <b>Space</b> — commit #1 Arabic candidate and insert space\n"
             "• <b>Shift + Space</b> — keep raw English word unconverted\n"
@@ -446,7 +447,7 @@ class SettingsWindow(Gtk.Window):
             "• <b>Esc</b> — cancel current word\n\n"
             "<b>System Shortcuts</b>\n"
             "• Toggle Franco mode command: <tt>ayn-toggle</tt>\n"
-            "• Native Arabic keyboard (eg): <tt>Meta + Alt + K</tt> or <tt>Ctrl + Shift</tt>\n"
+            "• Native Arabic keyboard (eg): <tt>Meta + Alt + K</tt>\n"
             "• Left-click tray icon to toggle; right-click for menu."
         )
         box.pack_start(cheat, False, False, 0)
@@ -641,19 +642,24 @@ class Tray:
         # Slow fallback heartbeat only for IBus daemon restarts
         GLib.timeout_add_seconds(3, self.poll_silent)
 
+    def _on_bus_disconnected(self, *_):
+        self._bus = None
+        GLib.timeout_add_seconds(2, self._reconnect_ibus)
+
     def _connect_ibus(self) -> None:
         try:
             bus = IBus.Bus()
             if bus.is_connected():
                 bus.set_watch_ibus_signal(True)
                 bus.connect("global-engine-changed", self._on_engine_changed)
-                bus.connect("disconnected", lambda *_: GLib.timeout_add_seconds(2, self._reconnect_ibus))
+                bus.connect("disconnected", self._on_bus_disconnected)
                 self._bus = bus
         except Exception:
             self._bus = None
 
     def _reconnect_ibus(self) -> bool:
         self._connect_ibus()
+        self._apply_state(current_engine() == ENGINE_ID, show_osd=False)
         return False
 
     def _on_engine_changed(self, _bus, engine_name: str) -> None:
@@ -681,7 +687,7 @@ class Tray:
         return True
 
     def update_icon(self):
-        style = self.settings.get("icon_style", "emerald")
+        style = self.settings.get("icon_style", "metal_emerald")
         self.icon.set_from_pixbuf(make_icon(self.arabic, style))
         self.icon.set_tooltip_text(
             f"ayn: {'Franco Arabic (ع)' if self.arabic else 'English (A)'}\nLeft-click to toggle · Right-click for menu"
@@ -717,6 +723,14 @@ class Tray:
 
         menu.append(Gtk.SeparatorMenuItem())
 
+        restart_ibus_item = Gtk.MenuItem(label="Restart IBus")
+        restart_ibus_item.connect("activate", lambda *_: self.restart_ibus())
+        menu.append(restart_ibus_item)
+
+        restart_tray_item = Gtk.MenuItem(label="Restart Tray")
+        restart_tray_item.connect("activate", lambda *_: self.restart_tray())
+        menu.append(restart_tray_item)
+
         reset_item = Gtk.MenuItem(label="Reset Learned Words")
         reset_item.connect("activate", lambda *_: self._reset_learned())
         menu.append(reset_item)
@@ -727,6 +741,14 @@ class Tray:
 
         menu.show_all()
         menu.popup(None, None, Gtk.StatusIcon.position_menu, icon, button, activate_time)
+
+    def restart_ibus(self):
+        self._bus = None
+        subprocess.Popen(["ibus", "restart"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        GLib.timeout_add_seconds(1, self._reconnect_ibus)
+
+    def restart_tray(self):
+        os.execv(sys.executable, [sys.executable, "-m", "ayn.tray"])
 
     def _reset_learned(self):
         Dictionary().clear_learned()

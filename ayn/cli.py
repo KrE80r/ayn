@@ -317,6 +317,7 @@ def main(argv=None):
 
     sub.add_parser("dict", help="Print the user dictionary as JSON")
     sub.add_parser("reset-learned", help="Clear auto-learned entries (keeps manual entries)")
+    sub.add_parser("tray", help="Launch or restart the system tray helper in the background")
     sub.add_parser("install", help="Install IBus component, toggle wrapper, panel wrapper, tray autostart")
 
     args = p.parse_args(argv)
@@ -349,6 +350,21 @@ def main(argv=None):
 
         Dictionary().clear_learned()
         print("cleared learned entries (manual entries preserved)")
+        return 0
+    if args.cmd == "tray":
+        try:
+            if TRAY_PID.exists():
+                os.kill(int(TRAY_PID.read_text(encoding="utf-8").strip()), signal.SIGTERM)
+        except (OSError, ValueError):
+            pass
+        subprocess.Popen(
+            [sys.executable, "-m", "ayn.tray"],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+        print("started ayn tray")
         return 0
     if args.cmd == "install":
         install()

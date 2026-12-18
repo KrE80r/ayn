@@ -17,7 +17,7 @@ Type Arabic the way you say it on a normal Latin keyboard, with zero internet co
 | `e7na 3ayzeen 2ahwa delwa2ty` | `احنا عايزين قهوة دلوقتي` |
 | `ezayak ya sa7by 3amel eh? el7 kwayes gdn` | `ازيك يا صاحبي عامل ايه? الحمدلله كويس جدا` |
 | `ba2olak eh, matkhafsh kol 7aga hatb2a tmm isa` | `بقولك ايه, متخافش كل حاجة هتبقى تمام ان شاء الله` |
-| `wa-el-nas kolaha sh8ala 3ala elmawdoo3 da` | `والناس كلها شغالة على الموضوع ده` |
+| `wa-el-nas kolaha sha'3ala 3ala elmawdoo3 da` | `والناس كلها شغالة على الموضوع ده` |
 | `e7na 3ayzeen git docker API delwa2ty` | `احنا عايزين git docker API دلوقتي` |
 
 ## Features
@@ -53,7 +53,7 @@ This installs the package in editable mode, registers the IBus component, instal
 | `Up` / `Down` + `Enter` / `Tab` | Choose another candidate (remembered automatically) |
 | `Alt + 1..7` | Jump directly to numbered Arabic candidate #1–#7 |
 | `-` | Join prefix/words without dash (`el-bet`→`البيت`, `wa-el-nas`→`والناس`) |
-| `3'`, `7'`, `6'`, `9'` | Apostrophe Arabizi digraphs (`غ`, `خ`, `ظ`, `ض`) |
+| `'3`/`3'`, `'7`/`7'`, `'6`/`6'`, `'9`/`9'` | Apostrophe Arabizi digraphs (`غ`, `خ`, `ظ`, `ض` — apostrophe before or after digit) |
 | `Esc` | Cancel current word |
 
 > **Geany note:** Geany defaults to a legacy floating IME box (`editor_ime_interaction=0`) that can overlap RTL spacing. Set `editor_ime_interaction` to `1` in **Edit → Preferences → Various** for clean inline preedit.
@@ -67,6 +67,7 @@ ayn convert e7na 3ayzeen 2ahwa delwa2ty    # convert text in terminal
 ayn learn bos بص                           # pin a manual override (always #1)
 ayn dict                                   # print user dictionary JSON
 ayn reset-learned                          # clear learned picks (keeps manual)
+ayn tray                                   # launch or restart the system tray icon
 ```
 
 ## Dictionary & Lexicon
