@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ayn"
+version = "0.1.0"
+description = "Write Arabic from Latin letters, Yamli-style, on Linux"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = ["marisa-trie"]
+
+[project.scripts]
+ayn = "ayn.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["ayn*"]
+
+[tool.setuptools.package-data]
+ayn = ["component.xml", "data/*.marisa", "data/*.json", "data/icons/*.png"]

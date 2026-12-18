@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<component>
+  <name>org.freedesktop.IBus.ayn</name>
+  <description>ayn Arabic transliteration</description>
+  <exec>@PYTHON@ -m ayn.ibus_engine</exec>
+  <version>0.1.0</version>
+  <author>krkr</author>
+  <license>MIT</license>
+  <homepage>https://github.com/krkr/ayn</homepage>
+  <engines>
+    <engine>
+      <name>ayn</name>
+      <language>ar</language>
+      <license>MIT</license>
+      <author>krkr</author>
+      <layout>us</layout>
+      <longname>ayn (Arabic transliteration)</longname>
+      <description>Write Arabic from Latin letters (Egyptian Franco &amp; MSA)</description>
+      <icon>ayn</icon>
+      <rank>60</rank>
+    </engine>
+  </engines>
+</component>
